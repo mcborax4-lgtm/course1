@@ -72,3 +72,32 @@ def get_card_data(transactions: List[Dict[str, Any]]) -> List[Dict[str, str]]:
     result.sort(key=lambda x: x["total_spent"], reverse=True)
 
     return result
+
+
+def top_5_transactions(transactions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Возвращает топ-5 транзакций по сумме платежа
+    """
+    # Копируем транзакции и добавляем абсолютную сумму для сортировки
+    transactions_with_abs = []
+    for t in transactions:
+        t_copy = t.copy()
+        amount = t.get("Сумма операции", 0)
+        t_copy["abs_amount"] = abs(amount)
+        transactions_with_abs.append(t_copy)
+
+    # Сортируем по абсолютной сумме (по убыванию)
+    sorted_transactions = sorted(
+        transactions_with_abs,
+        key=lambda x: x["abs_amount"],
+        reverse=True
+    )
+
+    # Берём первые 5, удаляем служебное поле abs_amount
+    top_5 = []
+    for t in sorted_transactions[:5]:
+        t_copy = t.copy()
+        del t_copy["abs_amount"]
+        top_5.append(t_copy)
+
+    return top_5

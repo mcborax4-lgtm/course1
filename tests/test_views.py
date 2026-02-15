@@ -3,7 +3,7 @@
 """
 import pytest
 from datetime import datetime
-from src.views import get_greeting, get_card_data
+from src.views import get_greeting, get_card_data, top_5_transactions
 
 
 @pytest.mark.parametrize(
@@ -51,3 +51,21 @@ def test_get_card_data():
     assert "7654" in result_dict
     assert result_dict["7654"]["total_spent"] == 2000
     assert result_dict["7654"]["cashback"] == 20
+
+def test_top_5_transactions():
+    """Тест топ-5 транзакций"""
+    transactions = [
+        {"id": 1, "Сумма операции": -1000},
+        {"id": 2, "Сумма операции": -5000},
+        {"id": 3, "Сумма операции": -200},
+        {"id": 4, "Сумма операции": 3000},  # доход, но тоже участвует
+        {"id": 5, "Сумма операции": -1500},
+        {"id": 6, "Сумма операции": -2500},
+        {"id": 7, "Сумма операции": -50},
+        ]
+    result = top_5_transactions(transactions)
+    assert len(result) == 5
+    # Проверяем что суммы идут по убыванию
+    amounts = [abs(t["Сумма операции"]) for t in result]
+    assert amounts == sorted(amounts, reverse=True)
+    assert amounts == [5000, 3000, 2500, 1500, 1000]
