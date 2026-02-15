@@ -23,3 +23,5 @@ report_*.txt
 # Data files (опционально, если не хочешь коммитить большие файлы)
 # data/*.xlsx
 # data/*.csv
+.coverage
+htmlcov/

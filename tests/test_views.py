@@ -1,9 +1,9 @@
 """
-Тесты для модуля views.
+Тесты для модуля views
 """
 import pytest
 from datetime import datetime
-from src.views import get_greeting
+from src.views import get_greeting, get_card_data
 
 
 @pytest.mark.parametrize(
@@ -20,6 +20,34 @@ from src.views import get_greeting
     ]
 )
 def test_get_greeting(hour, expected):
-    """Тест приветствия в разное время."""
+    """Тест приветствия в разное время"""
     dt = datetime(2024, 3, 15, hour, 0, 0)
     assert get_greeting(dt) == expected
+
+
+def test_get_card_data():
+    """Тест агрегации данных по картам"""
+    transactions = [
+        {"from": "Visa 1234567890123456", "Сумма операции": -1500},
+        {"from": "Visa 1234567890123456", "Сумма операции": -500},
+        {"from": "MasterCard 9876543210987654", "Сумма операции": -2000},
+        {"from": "Счет 12345678901234567890", "Сумма операции": 5000},  # доход, игнорируется
+        {"from": "", "Сумма операции": -100},  # без номера, игнорируется
+    ]
+
+    result = get_card_data(transactions)
+
+    assert len(result) == 2
+
+    # Превращаем результат в словарь для удобства проверки
+    result_dict = {item["last_digits"]: item for item in result}
+
+    # Проверяем данные по Visa
+    assert "3456" in result_dict
+    assert result_dict["3456"]["total_spent"] == 2000
+    assert result_dict["3456"]["cashback"] == 20
+
+    # Проверяем данные по MasterCard
+    assert "7654" in result_dict
+    assert result_dict["7654"]["total_spent"] == 2000
+    assert result_dict["7654"]["cashback"] == 20
