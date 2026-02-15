@@ -69,3 +69,20 @@ def test_top_5_transactions():
     amounts = [abs(t["Сумма операции"]) for t in result]
     assert amounts == sorted(amounts, reverse=True)
     assert amounts == [5000, 3000, 2500, 1500, 1000]
+
+
+def test_main_page():
+    """Тест главной страницы."""
+    from src.views import main_page
+
+    result = main_page("2024-03-15 12:00:00")
+
+    # Проверяем структуру ответа
+    assert "greeting" in result
+    assert "cards" in result
+    assert "top_transactions" in result
+    assert "currency_rates" in result
+    assert "stock_prices" in result
+
+    # Проверяем приветствие
+    assert result["greeting"] in ["Доброе утро", "Добрый день", "Добрый вечер", "Доброй ночи"]

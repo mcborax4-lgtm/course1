@@ -1,6 +1,9 @@
 """
 Модуль для формирования JSON-ответа для главной страницы
 """
+import json
+from pathlib import Path
+from .external_api import get_currency_rates, get_stock_prices
 from datetime import datetime
 from typing import List, Dict, Any
 from .logger_config import setup_logger
@@ -101,3 +104,68 @@ def top_5_transactions(transactions: List[Dict[str, Any]]) -> List[Dict[str, Any
         top_5.append(t_copy)
 
     return top_5
+
+def load_user_settings() -> Dict[str, Any]:
+    """
+    Загружает настройки пользователя из файла
+    """
+    settings_path = Path("user_settings.json")
+    if settings_path.exists():
+        with open(settings_path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    return {"user_currencies": [], "user_stocks": []}
+
+
+def main_page(date_str: str) -> Dict[str, Any]:
+    """
+    Главная функция для формирования JSON-ответа
+    """
+    from datetime import datetime
+    from src.utils import read_excel_file
+
+    logger.info(f"Запуск главной страницы для даты: {date_str}")
+
+    # Парсим дату
+    try:
+        current_date = datetime.strptime(date_str, "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        logger.error(f"Неверный формат даты: {date_str}")
+        return {"error": "Invalid date format"}
+
+    # Загружаем транзакции
+    transactions = read_excel_file("data/operations.xlsx")
+
+    if not transactions:
+        logger.warning("Нет данных для анализа")
+        return {"error": "No transactions found"}
+
+    # Фильтруем транзакции за период (с начала месяца по указанную дату)
+    start_of_month = current_date.replace(day=1, hour=0, minute=0, second=0)
+
+    filtered_transactions = []
+    for t in transactions:
+        date_str = t.get("Дата операции", "")
+        if date_str:
+            try:
+                t_date = datetime.strptime(str(date_str), "%Y-%m-%d")
+                if start_of_month <= t_date <= current_date:
+                    filtered_transactions.append(t)
+            except (ValueError, TypeError):
+                continue
+
+    logger.info(f"Отобрано транзакций за период: {len(filtered_transactions)}")
+
+    # Загружаем настройки пользователя
+    settings = load_user_settings()
+
+    # Формируем JSON-ответ
+    response = {
+        "greeting": get_greeting(current_date),
+        "cards": get_card_data(filtered_transactions),
+        "top_transactions": top_5_transactions(filtered_transactions),
+        "currency_rates": get_currency_rates(settings.get("user_currencies", [])),
+        "stock_prices": get_stock_prices(settings.get("user_stocks", []))
+    }
+
+    logger.info("JSON-ответ сформирован успешно")
+    return response
