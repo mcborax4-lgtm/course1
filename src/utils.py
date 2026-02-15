@@ -1,12 +1,15 @@
 """
 Утилиты для загрузки данных из Excel
 """
-import pandas as pd
+
 from pathlib import Path
-from typing import List, Dict, Any, Union
+from typing import Any, Dict, List, Union
+
+import pandas as pd
+
 from .logger_config import setup_logger
 
-logger = setup_logger(__name__, 'utils.log')
+logger = setup_logger(__name__, "utils.log")
 
 
 def read_excel_file(file_path: Union[str, Path]) -> List[Dict[str, Any]]:
@@ -21,9 +24,10 @@ def read_excel_file(file_path: Union[str, Path]) -> List[Dict[str, Any]]:
 
     try:
         df = pd.read_excel(file_path)
+        df = df.where(pd.notnull(df), None)
         # Заменяем NaN на None, чтобы JSON не ругался
         df = df.where(pd.notnull(df), None)
-        data = df.to_dict('records')
+        data: List[Dict[str, Any]] = df.to_dict("records")
         logger.info(f"Загружено {len(data)} записей")
         return data
     except Exception as e:

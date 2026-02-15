@@ -1,9 +1,12 @@
 """
 Тесты для модуля views
 """
-import pytest
+
 from datetime import datetime
-from src.views import get_greeting, get_card_data, top_5_transactions
+
+import pytest
+
+from src.views import get_card_data, get_greeting, top_5_transactions
 
 
 @pytest.mark.parametrize(
@@ -17,42 +20,39 @@ from src.views import get_greeting, get_card_data, top_5_transactions
         (22, "Добрый вечер"),
         (2, "Доброй ночи"),
         (4, "Доброй ночи"),
-    ]
+    ],
 )
-def test_get_greeting(hour, expected):
+def test_get_greeting(hour: int, expected: str) -> None:
     """Тест приветствия в разное время"""
     dt = datetime(2024, 3, 15, hour, 0, 0)
     assert get_greeting(dt) == expected
 
 
-def test_get_card_data():
+def test_get_card_data() -> None:
     """Тест агрегации данных по картам"""
     transactions = [
         {"from": "Visa 1234567890123456", "Сумма операции": -1500},
         {"from": "Visa 1234567890123456", "Сумма операции": -500},
         {"from": "MasterCard 9876543210987654", "Сумма операции": -2000},
-        {"from": "Счет 12345678901234567890", "Сумма операции": 5000},  # доход, игнорируется
-        {"from": "", "Сумма операции": -100},  # без номера, игнорируется
+        {"from": "Счет 12345678901234567890", "Сумма операции": 5000},
+        {"from": "", "Сумма операции": -100},
     ]
 
     result = get_card_data(transactions)
 
     assert len(result) == 2
-
-    # Превращаем результат в словарь для удобства проверки
     result_dict = {item["last_digits"]: item for item in result}
 
-    # Проверяем данные по Visa
     assert "3456" in result_dict
     assert result_dict["3456"]["total_spent"] == 2000
     assert result_dict["3456"]["cashback"] == 20
 
-    # Проверяем данные по MasterCard
     assert "7654" in result_dict
     assert result_dict["7654"]["total_spent"] == 2000
     assert result_dict["7654"]["cashback"] == 20
 
-def test_top_5_transactions():
+
+def test_top_5_transactions() -> None:
     """Тест топ-5 транзакций"""
     transactions = [
         {"id": 1, "Сумма операции": -1000},
@@ -62,7 +62,7 @@ def test_top_5_transactions():
         {"id": 5, "Сумма операции": -1500},
         {"id": 6, "Сумма операции": -2500},
         {"id": 7, "Сумма операции": -50},
-        ]
+    ]
     result = top_5_transactions(transactions)
     assert len(result) == 5
     # Проверяем что суммы идут по убыванию
@@ -71,7 +71,7 @@ def test_top_5_transactions():
     assert amounts == [5000, 3000, 2500, 1500, 1000]
 
 
-def test_main_page():
+def test_main_page() -> None:
     """Тест главной страницы."""
     from src.views import main_page
 

@@ -1,38 +1,46 @@
 """
 Сервис для расчета накоплений через Инвесткопилку
 """
-from datetime import datetime
 from typing import List, Dict, Any
 from .logger_config import setup_logger
 
 logger = setup_logger(__name__, 'services.log')
 
 
-def investment_bank(month: str, transactions: List[Dict[str, Any]], limit: int = 50) -> float:
+def investment_bank(month: str, transactions: List[Dict[str, Any]], limit: int = 50) -> Dict[str, Any]:
     """
     Рассчитывает сумму, которая отложится в Инвесткопилку за указанный месяц
     """
     total_saved = 0.0
 
     for transaction in transactions:
-        # Проверяем дату операции
         date_str = transaction.get("Дата операции", "")
         if not date_str or not date_str.startswith(month):
             continue
 
-        # Берем сумму операции (только расходы)
         amount = transaction.get("Сумма операции", 0)
-        if amount >= 0:  # пропускаем доходы
+
+        try:
+            amount_float = float(amount)
+        except (ValueError, TypeError):
             continue
 
-        abs_amount = abs(amount)
+        if amount_float >= 0:
+            continue
 
-        # Округляем вверх до ближайшего кратного limit
-        rounded = ((abs_amount + limit - 1) // limit) * limit
-        diff = rounded - abs_amount
+        abs_amount = abs(amount_float)
 
-        total_saved += diff
-        logger.debug(f"Транзакция: {abs_amount} -> {rounded}, добавлено: {diff}")
+        remainder = abs_amount % limit
+        if remainder > 0:
+            diff = limit - remainder
+            total_saved += diff
+            logger.debug(f"Транзакция: {abs_amount} -> {abs_amount + diff}, добавлено: {diff}")
 
-    logger.info(f"За месяц {month} накоплено: {total_saved}")
-    return round(total_saved, 2)
+    saved = round(float(total_saved), 2)
+    logger.info(f"За месяц {month} накоплено: {saved}")
+
+    return {
+        "month": month,
+        "limit": limit,
+        "saved": saved
+    }

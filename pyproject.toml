@@ -26,16 +26,17 @@ requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.black]
-line-length = 100
+line-length = 119
 
 [tool.isort]
 profile = "black"
-line_length = 100
+line_length = 119
 
 [tool.mypy]
 ignore_missing_imports = true
-warn_return_any = false
-disallow_untyped_defs = false
+disallow_untyped_defs = true
+warn_return_any = true
+exclude = ['venv/', '.venv/']
 
 [tool.pytest.ini_options]
 minversion = "6.0"

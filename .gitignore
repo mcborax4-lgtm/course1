@@ -25,3 +25,15 @@ report_*.txt
 # data/*.csv
 .coverage
 htmlcov/
+
+# Coverage
+.coverage
+htmlcov/
+
+# Logs
+logs/
+*.log
+
+# Reports
+reports/
+report_*.json

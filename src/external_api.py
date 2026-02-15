@@ -1,15 +1,16 @@
 """
 Модуль для получения курсов валют и цен акций
 """
-import os
+
+from typing import Dict
+
 import requests
-import yfinance as yf
-from typing import Dict, Any
 from dotenv import load_dotenv
+
 from .logger_config import setup_logger
 
 load_dotenv()
-logger = setup_logger(__name__, 'external_api.log')
+logger = setup_logger(__name__, "external_api.log")
 
 
 def get_currency_rates(currencies: list[str]) -> Dict[str, float]:

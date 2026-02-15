@@ -1,14 +1,16 @@
 """
 Модуль для формирования JSON-ответа для главной страницы
 """
+
 import json
-from pathlib import Path
-from .external_api import get_currency_rates, get_stock_prices
 from datetime import datetime
-from typing import List, Dict, Any
+from pathlib import Path
+from typing import Any, Dict, List
+
+from .external_api import get_currency_rates, get_stock_prices
 from .logger_config import setup_logger
 
-logger = setup_logger(__name__, 'views.log')
+logger = setup_logger(__name__, "views.log")
 
 
 def get_greeting(current_time: datetime) -> str:
@@ -31,7 +33,7 @@ def get_card_data(transactions: List[Dict[str, Any]]) -> List[Dict[str, str]]:
     """
     Агрегирует данные по картам
     """
-    card_dict = {}
+    card_dict: Dict[str, Dict[str, Any]] = {}
 
     for transaction in transactions:
         # Проверяем, что это расходная операция (отрицательная сумма или есть поле "from")
@@ -46,7 +48,8 @@ def get_card_data(transactions: List[Dict[str, Any]]) -> List[Dict[str, str]]:
 
         # Ищем последние 4 цифры в строке
         import re
-        numbers = re.findall(r'\d+', from_field)
+
+        numbers = re.findall(r"\d+", from_field)
         if not numbers:
             continue
 
@@ -62,7 +65,7 @@ def get_card_data(transactions: List[Dict[str, Any]]) -> List[Dict[str, str]]:
             card_dict[last_digits] = {
                 "last_digits": last_digits,
                 "total_spent": abs_amount,
-                "cashback": 0  # пока 0, посчитаем потом
+                "cashback": 0,  # пока 0, посчитаем потом
             }
 
     # Считаем кешбэк (1 рубль на каждые 100 рублей)
@@ -90,11 +93,7 @@ def top_5_transactions(transactions: List[Dict[str, Any]]) -> List[Dict[str, Any
         transactions_with_abs.append(t_copy)
 
     # Сортируем по абсолютной сумме (по убыванию)
-    sorted_transactions = sorted(
-        transactions_with_abs,
-        key=lambda x: x["abs_amount"],
-        reverse=True
-    )
+    sorted_transactions = sorted(transactions_with_abs, key=lambda x: x["abs_amount"], reverse=True)
 
     # Берём первые 5, удаляем служебное поле abs_amount
     top_5 = []
@@ -105,14 +104,17 @@ def top_5_transactions(transactions: List[Dict[str, Any]]) -> List[Dict[str, Any
 
     return top_5
 
+
 def load_user_settings() -> Dict[str, Any]:
-    """
-    Загружает настройки пользователя из файла
-    """
+    """Загружает настройки пользователя из файла"""
     settings_path = Path("user_settings.json")
     if settings_path.exists():
-        with open(settings_path, 'r', encoding='utf-8') as f:
-            return json.load(f)
+        with open(settings_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            result: Dict[str, Any] = {}
+            for key, value in data.items():
+                result[str(key)] = value
+            return result
     return {"user_currencies": [], "user_stocks": []}
 
 
@@ -121,6 +123,7 @@ def main_page(date_str: str) -> Dict[str, Any]:
     Главная функция для формирования JSON-ответа
     """
     from datetime import datetime
+
     from src.utils import read_excel_file
 
     logger.info(f"Запуск главной страницы для даты: {date_str}")
@@ -164,7 +167,7 @@ def main_page(date_str: str) -> Dict[str, Any]:
         "cards": get_card_data(filtered_transactions),
         "top_transactions": top_5_transactions(filtered_transactions),
         "currency_rates": get_currency_rates(settings.get("user_currencies", [])),
-        "stock_prices": get_stock_prices(settings.get("user_stocks", []))
+        "stock_prices": get_stock_prices(settings.get("user_stocks", [])),
     }
 
     logger.info("JSON-ответ сформирован успешно")
