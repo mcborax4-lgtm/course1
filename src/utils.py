@@ -24,12 +24,11 @@ def read_excel_file(file_path: Union[str, Path]) -> List[Dict[str, Any]]:
 
     try:
         df = pd.read_excel(file_path)
-        df = df.where(pd.notnull(df), None)
         # Заменяем NaN на None, чтобы JSON не ругался
         df = df.where(pd.notnull(df), None)
         data: List[Dict[str, Any]] = df.to_dict("records")
         logger.info(f"Загружено {len(data)} записей")
         return data
     except Exception as e:
-        logger.error(f"Ошибка загрузки Excel: {e}")
+        logger.exception("Ошибка загрузки Excel")
         return []

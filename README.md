@@ -15,6 +15,13 @@ from src.views import main_page
 result = main_page("2024-03-15 12:00:00")
 print(result)
 ```
+
+## Запуск проекта
+
+```bash
+poetry run python main.py
+```
+`
 ## Инвесткопилка
 ``` python
 from src.services import investment_bank
@@ -26,18 +33,44 @@ from src.reports import spending_by_category
 report = spending_by_category(df, "Супермаркеты")
 ```
 
+
 ## Тестирование
 ``` bash
    pytest tests/ -v --cov=src
 ```
 
-## Структура
-`views.py` - веб-страницы (JSON для фронтенда)
+## Структура проекта
 
-`services.py` - сервисы (Инвесткопилка)
+```
+src/
+ ├── views.py          # веб-страницы (JSON ответы)
+ ├── services.py       # сервисы (инвесткопилка)
+ ├── reports.py        # генерация отчетов
+ ├── utils.py          # загрузка и обработка данных
+ ├── external_api.py   # работа с внешними API
+ ├── logger_config.py  # конфигурация логирования
 
-`reports.py` - отчеты с декоратором
+data/
+ └── operations.xlsx   # данные транзакций
+```
+## Технологии
 
-`utils.py` - загрузка данных
+- Python 3.13
+- pandas
+- pytest
+- poetry
+- logging
+- JSON
 
-`external_api.py` - курсы валют и акции
+## Пример ответа API
+```json
+{
+  "category": "Супермаркеты",
+  "period": {
+    "from": "2023-12-16",
+    "to": "2024-03-15"
+  },
+  "total_spent": 0.0,
+  "transactions_count": 0,
+  "average": 0
+}

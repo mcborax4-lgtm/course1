@@ -1,6 +1,7 @@
 """
 Тесты для сервиса Инвесткопилка
 """
+
 from src.services import investment_bank
 
 

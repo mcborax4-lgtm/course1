@@ -3,9 +3,12 @@
 """
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
+
+from src.utils import read_excel_file
 
 from .external_api import get_currency_rates, get_stock_prices
 from .logger_config import setup_logger
@@ -29,7 +32,7 @@ def get_greeting(current_time: datetime) -> str:
         return "Доброй ночи"
 
 
-def get_card_data(transactions: List[Dict[str, Any]]) -> List[Dict[str, str]]:
+def get_card_data(transactions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """
     Агрегирует данные по картам
     """
@@ -47,8 +50,6 @@ def get_card_data(transactions: List[Dict[str, Any]]) -> List[Dict[str, str]]:
             continue
 
         # Ищем последние 4 цифры в строке
-        import re
-
         numbers = re.findall(r"\d+", from_field)
         if not numbers:
             continue
@@ -122,9 +123,6 @@ def main_page(date_str: str) -> Dict[str, Any]:
     """
     Главная функция для формирования JSON-ответа
     """
-    from datetime import datetime
-
-    from src.utils import read_excel_file
 
     logger.info(f"Запуск главной страницы для даты: {date_str}")
 

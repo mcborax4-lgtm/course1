@@ -1,15 +1,18 @@
 """
 Отчеты по тратам
 """
-from typing import Optional, Dict, Any, Callable
-from functools import wraps
+
 import json
-import pandas as pd
 from datetime import datetime, timedelta
+from functools import wraps
 from pathlib import Path
+from typing import Any, Callable, Dict, Optional
+
+import pandas as pd
+
 from .logger_config import setup_logger
 
-logger = setup_logger(__name__, 'reports.log')
+logger = setup_logger(__name__, "reports.log")
 
 
 def report_to_file(filename: Optional[str] = None) -> Callable:
@@ -22,13 +25,13 @@ def report_to_file(filename: Optional[str] = None) -> Callable:
 
             # Конвертируем numpy типы в Python типы для JSON
             if isinstance(result, dict):
-                result = json.loads(json.dumps(result, default=lambda x: float(x) if hasattr(x, 'item') else x))
+                result = json.loads(json.dumps(result, default=lambda x: float(x) if hasattr(x, "item") else x))
 
             file_name = filename or f"report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             file_path = Path("reports") / file_name
             file_path.parent.mkdir(exist_ok=True)
 
-            with open(file_path, 'w', encoding='utf-8') as f:
+            with open(file_path, "w", encoding="utf-8") as f:
                 json.dump(result, f, ensure_ascii=False, indent=2)
 
             logger.info(f"Отчет сохранен в {file_path}")
@@ -55,18 +58,20 @@ def spending_by_category(transactions: pd.DataFrame, category: str, date: Option
     if "Дата операции" in transactions.columns:
         # Пробуем разные форматы дат
         try:
-            transactions["Дата"] = pd.to_datetime(transactions["Дата операции"], format="%d.%m.%Y", errors='coerce')
-        except:
+            transactions["Дата"] = pd.to_datetime(transactions["Дата операции"], format="%d.%m.%Y", errors="coerce")
+        except Exception:
             try:
-                transactions["Дата"] = pd.to_datetime(transactions["Дата операции"], format="%Y-%m-%d", errors='coerce')
-            except:
-                transactions["Дата"] = pd.to_datetime(transactions["Дата операции"], errors='coerce')
+                transactions["Дата"] = pd.to_datetime(
+                    transactions["Дата операции"], format="%Y-%m-%d", errors="coerce"
+                )
+            except Exception:
+                transactions["Дата"] = pd.to_datetime(transactions["Дата операции"], errors="coerce")
 
     # Фильтруем по дате и категории
     mask = (
-            (transactions["Категория"] == category) &
-            (transactions["Дата"] >= pd.Timestamp(start_date)) &
-            (transactions["Дата"] <= pd.Timestamp(end_date))
+        (transactions["Категория"] == category)
+        & (transactions["Дата"] >= pd.Timestamp(start_date))
+        & (transactions["Дата"] <= pd.Timestamp(end_date))
     )
 
     filtered = transactions[mask]
@@ -75,13 +80,10 @@ def spending_by_category(transactions: pd.DataFrame, category: str, date: Option
         logger.warning(f"Нет транзакций по категории '{category}' за указанный период")
         return {
             "category": category,
-            "period": {
-                "from": start_date.strftime("%Y-%m-%d"),
-                "to": end_date.strftime("%Y-%m-%d")
-            },
+            "period": {"from": start_date.strftime("%Y-%m-%d"), "to": end_date.strftime("%Y-%m-%d")},
             "total_spent": 0.0,
             "transactions_count": 0,
-            "average": 0.0
+            "average": 0.0,
         }
 
     total_spent = filtered["Сумма операции"].sum()
@@ -89,13 +91,10 @@ def spending_by_category(transactions: pd.DataFrame, category: str, date: Option
 
     result = {
         "category": category,
-        "period": {
-            "from": start_date.strftime("%Y-%m-%d"),
-            "to": end_date.strftime("%Y-%m-%d")
-        },
+        "period": {"from": start_date.strftime("%Y-%m-%d"), "to": end_date.strftime("%Y-%m-%d")},
         "total_spent": float(total_spent_abs),
         "transactions_count": int(len(filtered)),
-        "average": float(total_spent_abs / len(filtered)) if len(filtered) > 0 else 0.0
+        "average": float(total_spent_abs / len(filtered)) if len(filtered) > 0 else 0.0,
     }
 
     return result

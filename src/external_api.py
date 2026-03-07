@@ -5,11 +5,10 @@
 from typing import Dict
 
 import requests
-from dotenv import load_dotenv
+import yfinance as yf
 
 from .logger_config import setup_logger
 
-load_dotenv()
 logger = setup_logger(__name__, "external_api.log")
 
 
@@ -50,7 +49,6 @@ def get_stock_prices(stocks: list[str]) -> Dict[str, float]:
     """
     Получает цены акций через yfinance
     """
-    import yfinance as yf
 
     result = {}
 

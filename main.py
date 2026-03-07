@@ -34,7 +34,7 @@ def main() -> None:
     print("2. ИНВЕСТКОПИЛКА")
     print("-" * 30)
     saved = investment_bank("2024-03", transactions, limit=50)
-    print(f"Накоплено за март 2024: {saved} руб.")
+    print(f"Накоплено за март 2024: {saved.get('saved')} руб.")
 
     # 3. Отчет по категории
     print("\n" + "-" * 30)
@@ -43,9 +43,10 @@ def main() -> None:
     # Преобразуем в DataFrame для отчета
     df = pd.DataFrame(transactions)
     report = spending_by_category(df, "Супермаркеты", "2024-03-15")
-    print(f"Категория: {report.get('category')}")
-    print(f"Потрачено: {report.get('total_spent')} руб.")
-    print(f"Транзакций: {report.get('transactions_count')}")
+
+    print(f"Категория: {report['category']}")
+    print(f"Потрачено: {report['total_spent']} руб.")
+    print(f"Транзакций: {report['transactions_count']}")
 
     print("\n" + "=" * 50)
     print("✅ Все функции выполнены успешно!")
