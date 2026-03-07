@@ -26,14 +26,9 @@ report_*.txt
 .coverage
 htmlcov/
 
-# Coverage
-.coverage
-htmlcov/
-
-# Logs
-logs/
-*.log
-
 # Reports
 reports/
 report_*.json
+
+.venv
+*.json
