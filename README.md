@@ -103,9 +103,3 @@ Python, pandas, openpyxl, requests, python-dotenv, yfinance, Poetry, pytest, log
 - Проверка обязательных столбцов и понятные сообщения об ошибках.
 - Настройка периода отчёта без изменения кода.
 - Дополнительные проверки некорректных и пустых входных данных.
-
-## Автор
-
-Максим Малышев — целевое направление Technical / Product Support.
-
-GitHub: https://github.com/mcborax4-lgtm
